@@ -188,22 +188,20 @@ Create a new client instance.
 - `options.baseURL?: string` - Base API URL (defaults to `https://api.snowleopard.ai`)
 - `options.timeout?: TimeoutConfig` - Timeout configuration
 
-#### `retrieve({instanceId: instanceId, datafileId: datafileId, userQuery: userQuery, knownData: knownData?})`
+#### `retrieve({instanceId: instanceId, userQuery: userQuery, knownData: knownData?})`
 
-Retrieve data from a datafile using a natural language query.
+Retrieve data from an instance using a natural language query.
 
 - `instanceId: string` - (optional) The cloud.snowleopard.ai instanceId
-- `datafileId: string` - (optional) The try.snowleopard.ai datafileId
 - `userQuery: string` - Natural language query
 - `knownData?: Record<string, any>` - Optional known data
 - Returns: `Promise<RetrieveResponseObjects>`
 
-#### `response({instanceId: instanceId, datafileId: datafileId, userQuery: userQuery, knownData: knownData?})`
+#### `response({instanceId: instanceId, userQuery: userQuery, knownData: knownData?})`
 
-Stream natural language summary responses from a datafile query.
+Stream natural language summary responses from an instance query.
 
 - `instanceId: string` - (optional) The cloud.snowleopard.ai instanceId
-- `datafileId: string` - (optional) The try.snowleopard.ai datafileId
 - `userQuery: string` - Natural language query
 - `knownData?: Record<string, any>` - Optional known data
 - Returns: `AsyncGenerator<ResponseDataObjects>`
@@ -218,9 +216,6 @@ more accurate answers.
 - `datasourceId?: string` - (optional) The datasource the feedback relates to
 - `schemaId?: string` - (optional) The schema the feedback relates to
 - Returns: `Promise<FeedbackResponse>`
-
-Note: unlike `retrieve` and `response`, `feedback` does not take a `datafileId` - the `/feedback` route is
-not served by the datafile deployment.
 
 #### `close()`
 

@@ -10,7 +10,6 @@ global.fetch = jest.fn();
 describe('SnowLeopardClient', () => {
   const mockApiKey = 'test-api-key';
   const mockInstanceId = 'test-instance-id';
-  const mockDatafileId = 'test-datafile-id';
   const mockQuery = 'How many users signed up?';
 
   beforeEach(() => {
@@ -102,11 +101,11 @@ describe('SnowLeopardClient', () => {
 
       const result = await client.retrieve({
         userQuery: mockQuery,
-        datafileId: mockDatafileId,
+        instanceId: mockInstanceId,
       });
 
       expect(global.fetch).toHaveBeenCalledWith(
-        `https://api.snowleopard.ai/datafiles/${mockDatafileId}/retrieve`,
+        `https://api.snowleopard.ai/v1/instances/${mockInstanceId}/retrieve`,
         expect.objectContaining({
           method: 'POST',
           headers: {
@@ -120,7 +119,7 @@ describe('SnowLeopardClient', () => {
       expect(result.responseStatus).toBe(ResponseStatus.SUCCESS);
     });
 
-    it('should successfully retrieve data without datafile id', async () => {
+    it('should successfully retrieve data without instance id', async () => {
       const mockData = {
         __type__: 'retrieveResponse',
         callId: 'test-call-id',
@@ -179,10 +178,10 @@ describe('SnowLeopardClient', () => {
         json: jest.fn().mockResolvedValue(mockData),
       });
 
-      await client.retrieve({ datafileId: mockDatafileId, userQuery: mockQuery, knownData: knownData });
+      await client.retrieve({ instanceId: mockInstanceId, userQuery: mockQuery, knownData: knownData });
 
       expect(global.fetch).toHaveBeenCalledWith(
-        `https://api.snowleopard.ai/datafiles/${mockDatafileId}/retrieve`,
+        `https://api.snowleopard.ai/v1/instances/${mockInstanceId}/retrieve`,
         expect.objectContaining({
           method: 'POST',
           body: JSON.stringify({ userQuery: mockQuery, knownData }),
@@ -214,7 +213,7 @@ describe('SnowLeopardClient', () => {
         json: jest.fn().mockResolvedValue(mockData),
       });
 
-      const result = await client.retrieve({ datafileId: mockDatafileId, userQuery: mockQuery });
+      const result = await client.retrieve({ instanceId: mockInstanceId, userQuery: mockQuery });
 
       expect(result.responseStatus).toBe(ResponseStatus.NOT_FOUND_IN_SCHEMA);
     });
@@ -227,7 +226,7 @@ describe('SnowLeopardClient', () => {
         json: jest.fn().mockResolvedValue({}),
       });
 
-      await expect(client.retrieve({ datafileId: mockDatafileId, userQuery: mockQuery })).rejects.toThrow(
+      await expect(client.retrieve({ instanceId: mockInstanceId, userQuery: mockQuery })).rejects.toThrow(
         'HTTP Error: 500',
       );
     });
@@ -236,7 +235,7 @@ describe('SnowLeopardClient', () => {
       const networkError = new Error('Network Error');
       (global.fetch as jest.Mock).mockRejectedValue(networkError);
 
-      await expect(client.retrieve({ datafileId: mockDatafileId, userQuery: mockQuery })).rejects.toThrow(
+      await expect(client.retrieve({ instanceId: mockInstanceId, userQuery: mockQuery })).rejects.toThrow(
         'Network Error',
       );
     });
@@ -248,7 +247,7 @@ describe('SnowLeopardClient', () => {
         json: jest.fn().mockResolvedValue('bad request'),
       });
 
-      await expect(client.retrieve({ datafileId: mockDatafileId, userQuery: mockQuery })).resolves.toEqual(
+      await expect(client.retrieve({ instanceId: mockInstanceId, userQuery: mockQuery })).resolves.toEqual(
         'bad request',
       );
     });
@@ -260,7 +259,7 @@ describe('SnowLeopardClient', () => {
         json: jest.fn().mockResolvedValue({}),
       });
 
-      await expect(client.retrieve({ datafileId: mockDatafileId, userQuery: mockQuery })).rejects.toThrow(
+      await expect(client.retrieve({ instanceId: mockInstanceId, userQuery: mockQuery })).rejects.toThrow(
         'HTTP Error: 404',
       );
     });
@@ -277,7 +276,7 @@ describe('SnowLeopardClient', () => {
       (global.fetch as jest.Mock).mockResolvedValue(mockResponse);
 
       try {
-        await client.retrieve({ datafileId: mockDatafileId, userQuery: mockQuery });
+        await client.retrieve({ instanceId: mockInstanceId, userQuery: mockQuery });
         fail('Expected HttpError to be thrown');
       } catch (error) {
         expect(error).toBeInstanceOf(HttpError);
@@ -310,30 +309,6 @@ describe('SnowLeopardClient', () => {
         expect.objectContaining({
           method: 'POST',
           body: JSON.stringify({ userQuery: mockQuery }),
-        }),
-      );
-    });
-
-    it('should prefer instanceId over datafileId when both are set', async () => {
-      const mockData = {
-        __type__: 'retrieveResponse',
-        callId: 'test-call-id',
-        responseStatus: ResponseStatus.SUCCESS,
-        data: [],
-      };
-
-      (global.fetch as jest.Mock).mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: jest.fn().mockResolvedValue(mockData),
-      });
-
-      await client.retrieve({ instanceId: mockInstanceId, datafileId: mockDatafileId, userQuery: mockQuery });
-
-      expect(global.fetch).toHaveBeenCalledWith(
-        `https://api.snowleopard.ai/v1/instances/${mockInstanceId}/retrieve`,
-        expect.objectContaining({
-          method: 'POST',
         }),
       );
     });
@@ -390,12 +365,12 @@ describe('SnowLeopardClient', () => {
       });
 
       const chunks = [];
-      for await (const chunk of client.response({ datafileId: mockDatafileId, userQuery: mockQuery })) {
+      for await (const chunk of client.response({ instanceId: mockInstanceId, userQuery: mockQuery })) {
         chunks.push(chunk);
       }
 
       expect(global.fetch).toHaveBeenCalledWith(
-        `https://api.snowleopard.ai/datafiles/${mockDatafileId}/response`,
+        `https://api.snowleopard.ai/v1/instances/${mockInstanceId}/response`,
         expect.objectContaining({
           method: 'POST',
           body: JSON.stringify({ userQuery: mockQuery }),
@@ -432,7 +407,7 @@ describe('SnowLeopardClient', () => {
 
       const chunks = [];
       for await (const chunk of client.response({
-        datafileId: mockDatafileId,
+        instanceId: mockInstanceId,
         userQuery: mockQuery,
         knownData: knownData,
       })) {
@@ -440,7 +415,7 @@ describe('SnowLeopardClient', () => {
       }
 
       expect(global.fetch).toHaveBeenCalledWith(
-        `https://api.snowleopard.ai/datafiles/${mockDatafileId}/response`,
+        `https://api.snowleopard.ai/v1/instances/${mockInstanceId}/response`,
         expect.objectContaining({
           method: 'POST',
           body: JSON.stringify({ userQuery: mockQuery, knownData }),
@@ -466,7 +441,7 @@ describe('SnowLeopardClient', () => {
       });
 
       const chunks = [];
-      for await (const chunk of client.response({ datafileId: mockDatafileId, userQuery: mockQuery })) {
+      for await (const chunk of client.response({ instanceId: mockInstanceId, userQuery: mockQuery })) {
         chunks.push(chunk);
       }
 
@@ -477,7 +452,7 @@ describe('SnowLeopardClient', () => {
     it('should handle streaming errors', async () => {
       (global.fetch as jest.Mock).mockRejectedValue(new Error('Network Error'));
 
-      const generator = client.response({ datafileId: mockDatafileId, userQuery: mockQuery });
+      const generator = client.response({ instanceId: mockInstanceId, userQuery: mockQuery });
 
       await expect(generator.next()).rejects.toThrow('Network Error');
     });
@@ -499,7 +474,7 @@ describe('SnowLeopardClient', () => {
         body: null,
       });
 
-      const generator = client.response({ datafileId: mockDatafileId, userQuery: mockQuery });
+      const generator = client.response({ instanceId: mockInstanceId, userQuery: mockQuery });
 
       await expect(generator.next()).rejects.toThrow('HTTP Error: 500');
     });
@@ -515,7 +490,7 @@ describe('SnowLeopardClient', () => {
 
       (global.fetch as jest.Mock).mockResolvedValue(mockResponse);
 
-      const generator = client.response({ datafileId: mockDatafileId, userQuery: mockQuery });
+      const generator = client.response({ instanceId: mockInstanceId, userQuery: mockQuery });
 
       try {
         await generator.next();
@@ -544,7 +519,7 @@ describe('SnowLeopardClient', () => {
       });
 
       const chunks = [];
-      for await (const chunk of client.response({ datafileId: mockDatafileId, userQuery: mockQuery })) {
+      for await (const chunk of client.response({ instanceId: mockInstanceId, userQuery: mockQuery })) {
         chunks.push(chunk);
       }
 
@@ -572,7 +547,7 @@ describe('SnowLeopardClient', () => {
       });
 
       const chunks = [];
-      for await (const chunk of client.response({ datafileId: mockDatafileId, userQuery: mockQuery })) {
+      for await (const chunk of client.response({ instanceId: mockInstanceId, userQuery: mockQuery })) {
         chunks.push(chunk);
       }
 
