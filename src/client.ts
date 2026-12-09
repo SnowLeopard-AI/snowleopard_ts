@@ -28,8 +28,6 @@ export interface SnowLeopardClientArgs {
   knownData?: Record<string, any>;
   /** (optional) The cloud.snowleopard.ai instanceId */
   instanceId?: string;
-  /** (optional) The try.snowleopard.ai datafileId */
-  datafileId?: string;
 }
 
 export interface SnowLeopardFeedbackArgs {
@@ -106,15 +104,9 @@ export class SnowLeopardClient {
     this.defaultHeaders = options?.defaultHeaders ?? {};
   }
 
-  private buildPath(
-    instanceId: string | undefined,
-    datafileId: string | undefined,
-    endpoint: string,
-  ): string {
+  private buildPath(instanceId: string | undefined, endpoint: string): string {
     if (instanceId) {
       return `v1/instances/${instanceId}/${endpoint}`;
-    } else if (datafileId) {
-      return `datafiles/${datafileId}/${endpoint}`;
     } else {
       return endpoint;
     }
@@ -177,18 +169,17 @@ export class SnowLeopardClient {
   }
 
   /**
-   * Retrieve data from a datafile using a natural language query
+   * Retrieve data from an instance using a natural language query
    *
    * @param options - Query options
    * @param options.instanceId - (optional) The cloud.snowleopard.ai instanceId
-   * @param options.datafileId - (optional) The try.snowleopard.ai datafileId
    * @param options.userQuery - Natural language query
    * @param options.knownData - Optional known data to include in the query
    * @returns Promise resolving to RetrieveResponse object
    * @throws {HttpError} When the server returns a non 2xx/409 status
    */
   async retrieve(options: SnowLeopardClientArgs): Promise<RetrieveResponseObjects> {
-    const url = `${this.baseURL}/${this.buildPath(options.instanceId, options.datafileId, 'retrieve')}`;
+    const url = `${this.baseURL}/${this.buildPath(options.instanceId, 'retrieve')}`;
     const response = await this.fetchWithTimeout(
       url,
       {
@@ -218,18 +209,17 @@ export class SnowLeopardClient {
   }
 
   /**
-   * Stream natural language summary responses from a datafile query
+   * Stream natural language summary responses from an instance query
    *
    * @param options - Query options
    * @param options.instanceId - (optional) The cloud.snowleopard.ai instanceId
-   * @param options.datafileId - (optional) The try.snowleopard.ai datafileId
    * @param options.userQuery - Natural language query
    * @param options.knownData - Optional known data to include in the query
    * @returns AsyncGenerator yielding response chunks
    * @throws {HttpError} When the server returns a non-2xx status
    */
   async *response(options: SnowLeopardClientArgs): AsyncGenerator<ResponseDataObjects, void, undefined> {
-    const url = `${this.baseURL}/${this.buildPath(options.instanceId, options.datafileId, 'response')}`;
+    const url = `${this.baseURL}/${this.buildPath(options.instanceId, 'response')}`;
     const response = await this.fetchWithTimeout(
       url,
       {
@@ -314,8 +304,7 @@ export class SnowLeopardClient {
     if (typeof options.instanceId !== 'string' || !options.instanceId.trim()) {
       throw new Error('instanceId field must not be empty/whitespace');
     }
-    // /feedback is not served by the datafile deployment, so datafileId is always undefined
-    const url = `${this.baseURL}/${this.buildPath(options.instanceId, undefined, 'feedback')}`;
+    const url = `${this.baseURL}/${this.buildPath(options.instanceId, 'feedback')}`;
     const response = await this.fetchWithTimeout(
       url,
       {
